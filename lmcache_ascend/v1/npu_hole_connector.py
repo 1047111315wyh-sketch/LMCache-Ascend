@@ -998,6 +998,8 @@ class VLLMBufferLayerwiseNPUHoleConnector(VLLMBufferLayerwiseNPUConnector):
             old_positions_full = torch.zeros(
                 (num_all_tokens,), dtype=torch.int64, device=self.kv_device
             )
+            # Order the zero fill before layer 0 writes cached document offsets.
+            self.load_stream.wait_stream(torch.cuda.current_stream())
 
         send_step_start: float | None = None
         send_step_timed_ms = 0.0
